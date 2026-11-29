@@ -17,7 +17,7 @@ public class ILikeOperatorHandler implements OperatorHandler {
         String patternValue = dialect.supportsNativeILike()
                 ? rawValue
                 : rawValue.toLowerCase(Locale.ROOT);
-        String vo = "%" + patternValue + "%";
+        String vo = patternValue.contains("%") ? patternValue : "%" + patternValue + "%";
 
         String columnExpr;
         String key;
