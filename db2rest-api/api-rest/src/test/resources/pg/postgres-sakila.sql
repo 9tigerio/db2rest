@@ -622,3 +622,16 @@ CREATE TABLE tbl_schedule (
     start_time time,
     ref uuid
 );
+
+--
+-- text[] and integer[] columns read by PgArrayReadTest
+--
+
+CREATE TABLE tbl_tags (
+    id integer PRIMARY KEY,
+    labels text[],
+    scores integer[]
+);
+
+INSERT INTO tbl_tags (id, labels, scores) VALUES
+    (1, '{red,green}', '{1,2}');
