@@ -21,6 +21,7 @@ public class RSQLOperatorHandlers {
         OPERATOR_HANDLER_MAP.put(RSQLOperators.LESS_THAN.getSymbol(), new LessThanOperatorHandler());
         OPERATOR_HANDLER_MAP.put(RSQLOperators.LESS_THAN_OR_EQUAL.getSymbol(), new LessThanEqualToOperatorHandler());
         OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.LIKE.getSymbol(), new LikeOperatorHandler());
+        OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.ILIKE.getSymbol(), new ILikeOperatorHandler());
         OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.START_WITH.getSymbol(), new StartWithOperatorHandler());
         OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.END_WITH.getSymbol(), new EndWithOperatorHandler());
 
@@ -34,6 +35,8 @@ public class RSQLOperatorHandlers {
         OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.JSON_CONTAINS_IN_ARRAY.getSymbol(), new JsonContainInArrayOperatorHandler());
 
         OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.NOT_LIKE.getSymbol(), new NotLikeOperatorHandler());
+        OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.NOT_ILIKE.getSymbol(), new NotILikeOperatorHandler());
+        OPERATOR_HANDLER_MAP.put("=nik=", new NotILikeOperatorHandler());
         OPERATOR_HANDLER_MAP.put(CustomRSQLOperators.NOT_NULL_2.getSymbol(), new IsNotNullOperatorHandler());
         OPERATOR_HANDLER_MAP.put("=out=",   new NotInOperatorHandler());
         OPERATOR_HANDLER_MAP.put("=notin=", new NotInOperatorHandler());

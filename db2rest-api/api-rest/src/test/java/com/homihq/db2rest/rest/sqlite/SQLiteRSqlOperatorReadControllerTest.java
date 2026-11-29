@@ -164,6 +164,44 @@ class SQLiteRSqlOperatorReadControllerTest extends SQLiteBaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("RSQL - Case-insensitive Like operator")
+    void testILikeOperator() throws Exception {
+
+        mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                        .param("filter", "first_name=ilike=eTtE")
+                        .param("fields", "actor_id,first_name,last_name")
+                        .accept(APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].first_name", equalTo("BETTE")))
+                .andDo(document("sqlite-rsql-ilike"));
+    }
+
+    @Test
+    @DisplayName("RSQL - Case-insensitive Not Like operator")
+    void testNotILikeOperator() throws Exception {
+
+        mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                        .param("filter", "first_name=notilike=eTtE")
+                        .param("fields", "actor_id,first_name")
+                        .accept(APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.first_name == 'BETTE')]", hasSize(0)))
+                .andDo(document("sqlite-rsql-not-ilike"));
+
+        mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                        .param("filter", "first_name=nik=eTtE")
+                        .param("fields", "actor_id,first_name")
+                        .accept(APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.first_name == 'BETTE')]", hasSize(0)))
+                .andDo(document("sqlite-rsql-nik"));
+    }
+
+    @Test
     @DisplayName("RSQL - AND operator")
     void testAndOperator() throws Exception {
 

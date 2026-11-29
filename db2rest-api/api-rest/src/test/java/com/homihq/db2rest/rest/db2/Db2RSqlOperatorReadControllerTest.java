@@ -193,6 +193,48 @@ class Db2RSqlOperatorReadControllerTest extends DB2BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Test find with Case-Insensitive Like Operator")
+    void findWithILikeOperator() throws Exception {
+        mockMvc.perform(get(VERSION + "/db2b/FILM;desc")
+                        .accept(APPLICATION_JSON)
+                        .param("fields", "FILM_ID")
+                        .param("filter", "TITLE=ilike=aCaDeMy")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(1)))
+                .andExpect(jsonPath("$[0].FILM_ID").value(1))
+                .andDo(document("db2-find-films-with-ilike-operator"));
+    }
+
+    @Test
+    @DisplayName("Test find with Case-Insensitive Not Like Operator")
+    void findWithNotILikeOperator() throws Exception {
+        mockMvc.perform(get(VERSION + "/db2b/FILM")
+                        .accept(MediaType.APPLICATION_JSON)
+                        .param("fields", "TITLE,FILM_ID")
+                        .param("filter", "TITLE=notilike=academy")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(3)))
+                .andExpect(jsonPath("$[0].FILM_ID", equalTo(2)))
+                .andExpect(jsonPath("$[1].FILM_ID", equalTo(3)))
+                .andExpect(jsonPath("$[2].FILM_ID", equalTo(4)))
+                .andDo(document("db2-find-films-with-not-ilike-operator"));
+
+        mockMvc.perform(get(VERSION + "/db2b/FILM")
+                        .accept(MediaType.APPLICATION_JSON)
+                        .param("fields", "TITLE,FILM_ID")
+                        .param("filter", "TITLE=nik=aCaDeMy")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(3)))
+                .andExpect(jsonPath("$[0].FILM_ID", equalTo(2)))
+                .andExpect(jsonPath("$[1].FILM_ID", equalTo(3)))
+                .andExpect(jsonPath("$[2].FILM_ID", equalTo(4)))
+                .andDo(document("db2-find-films-with-nik-operator"));
+    }
+
+    @Test
     @DisplayName("Test find with Starts With Operator")
     void findWithStartsWithOperator() throws Exception {
         mockMvc.perform(get(VERSION + "/db2b/FILM;desc")

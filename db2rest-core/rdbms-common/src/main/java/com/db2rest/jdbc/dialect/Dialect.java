@@ -140,4 +140,13 @@ public abstract class Dialect {
     public Object convertTimestamp(String value){
         return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
+
+    public boolean supportsNativeILike() {
+        return false;
+    }
+
+    public String renderILikeExpression(String columnExpression, String paramPlaceholder, boolean negated) {
+        String operator = negated ? " not like " : " like ";
+        return "LOWER(" + columnExpression + ")" + operator + paramPlaceholder;
+    }
 }

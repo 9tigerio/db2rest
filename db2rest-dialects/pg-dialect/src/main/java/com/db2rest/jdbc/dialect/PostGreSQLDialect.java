@@ -169,4 +169,15 @@ public class PostGreSQLDialect extends Dialect {
     public LocalDateTime convertTimestamp (String value){
         return convertToLocalDateTime(value);
     }
+
+    @Override
+    public boolean supportsNativeILike() {
+        return true;
+    }
+
+    @Override
+    public String renderILikeExpression(String columnExpression, String paramPlaceholder, boolean negated) {
+        String operator = negated ? " not ilike " : " ilike ";
+        return columnExpression + operator + paramPlaceholder;
+    }
 }
