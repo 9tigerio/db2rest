@@ -20,6 +20,7 @@ import com.homihq.db2rest.rest.update.UpdateController;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -104,6 +105,7 @@ public class RestApiConfiguration {
 
     @Bean
     @ConditionalOnBean(JdbcManager.class)
+    @ConditionalOnProperty(prefix = "db2rest.schema", name = "enabled", havingValue = "true", matchIfMissing = true)
     public SchemaController schemaController(JdbcManager jdbcManager) {
         return new SchemaController(jdbcManager);
     }
