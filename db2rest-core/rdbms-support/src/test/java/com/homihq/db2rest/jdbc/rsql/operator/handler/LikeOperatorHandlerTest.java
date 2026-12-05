@@ -31,6 +31,11 @@ class LikeOperatorHandlerTest {
         return new DbWhere("film", table, table.dbColumns(), paramMap, "read", List.of(table));
     }
 
+    private static DbWhere createDbWhere(Map<String, Object> paramMap, boolean autoWrapLikeWildcards) {
+        DbTable table = filmTable();
+        return new DbWhere("film", table, table.dbColumns(), paramMap, "read", List.of(table), autoWrapLikeWildcards);
+    }
+
     private static class StubDialect extends Dialect {
         private final boolean aliasSupported;
 
@@ -65,8 +70,8 @@ class LikeOperatorHandlerTest {
     }
 
     @Test
-    @DisplayName("=like= wraps value with % when no % is present")
-    void likeWrapsValueWithoutWildcard() {
+    @DisplayName("=like= wraps value with % by default (autoWrapLikeWildcards = true)")
+    void likeWrapsValueByDefault() {
         Map<String, Object> paramMap = new HashMap<>();
         Node node = RSQLParserBuilder.newRSQLParser().parse("title=like=ACADEMY");
 
@@ -77,8 +82,8 @@ class LikeOperatorHandlerTest {
     }
 
     @Test
-    @DisplayName("=notlike= and =nk= wrap value with % when no % is present")
-    void notLikeWrapsValueWithoutWildcard() {
+    @DisplayName("=notlike= and =nk= wrap value with % by default (autoWrapLikeWildcards = true)")
+    void notLikeWrapsValueByDefault() {
         for (String filter : List.of("title=notlike=ACADEMY", "title=nk=ACADEMY")) {
             Map<String, Object> paramMap = new HashMap<>();
             Node node = RSQLParserBuilder.newRSQLParser().parse(filter);
@@ -91,12 +96,12 @@ class LikeOperatorHandlerTest {
     }
 
     @Test
-    @DisplayName("=like=, =notlike=, and =nk= preserve explicit % wildcards as-is")
-    void likeAndNotLikePreserveExplicitWildcards() {
-        for (String pattern : List.of("ACAD%", "%DINOSAUR", "ACAD%DINOSAUR", "%ACAD%")) {
+    @DisplayName("=like=, =notlike=, and =nk= do not wrap values when autoWrapLikeWildcards is false")
+    void likeAndNotLikeDoNotWrapWhenDisabled() {
+        for (String pattern : List.of("ACADEMY", "ACAD%", "%DINOSAUR", "ACAD%DINOSAUR", "%ACAD%")) {
             Map<String, Object> likeParams = new HashMap<>();
             Node likeNode = RSQLParserBuilder.newRSQLParser().parse("title=like=" + pattern);
-            String likeSql = likeNode.accept(new BaseRSQLVisitor(createDbWhere(likeParams), new StubDialect(true)));
+            String likeSql = likeNode.accept(new BaseRSQLVisitor(createDbWhere(likeParams, false), new StubDialect(true)));
 
             assertThat(likeSql).isEqualTo("film.title like :film_title");
             assertThat(likeParams).containsEntry("film_title", pattern);
@@ -104,7 +109,7 @@ class LikeOperatorHandlerTest {
             for (String op : List.of("=notlike=", "=nk=")) {
                 Map<String, Object> notLikeParams = new HashMap<>();
                 Node notLikeNode = RSQLParserBuilder.newRSQLParser().parse("title" + op + pattern);
-                String notLikeSql = notLikeNode.accept(new BaseRSQLVisitor(createDbWhere(notLikeParams), new StubDialect(true)));
+                String notLikeSql = notLikeNode.accept(new BaseRSQLVisitor(createDbWhere(notLikeParams, false), new StubDialect(true)));
 
                 assertThat(notLikeSql).isEqualTo("film.title not like :film_title");
                 assertThat(notLikeParams).containsEntry("film_title", pattern);
@@ -113,15 +118,14 @@ class LikeOperatorHandlerTest {
     }
 
     @Test
-    @DisplayName("Quoted RSQL argument with spaces and % wildcard is preserved")
-    void likePreservesQuotedWildcardPattern() {
+    @DisplayName("Quoted RSQL argument with spaces and % wildcard is passed unchanged when autoWrapLikeWildcards is false")
+    void likePreservesQuotedWildcardPatternWhenDisabled() {
         Map<String, Object> paramMap = new HashMap<>();
         Node node = RSQLParserBuilder.newRSQLParser().parse("title=like='ACADEMY %'");
 
-        String sql = node.accept(new BaseRSQLVisitor(createDbWhere(paramMap), new StubDialect(false)));
+        String sql = node.accept(new BaseRSQLVisitor(createDbWhere(paramMap, false), new StubDialect(false)));
 
         assertThat(sql).isEqualTo("title like :title");
         assertThat(paramMap).containsEntry("title", "ACADEMY %");
     }
 }
-

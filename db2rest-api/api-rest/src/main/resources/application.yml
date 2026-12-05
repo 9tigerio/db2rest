@@ -60,6 +60,8 @@ db2rest:
 
   allowSafeDelete : ${ALLOW_SAFE_DELETE:true}
 
+  autoWrapLikeWildcards: ${AUTO_WRAP_LIKE_WILDCARDS:true}
+
   templates: ${SQL_TEMPLATE_PATH}
 
 logging:

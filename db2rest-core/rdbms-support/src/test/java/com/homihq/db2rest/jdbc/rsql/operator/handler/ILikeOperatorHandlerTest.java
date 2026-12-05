@@ -31,8 +31,12 @@ class ILikeOperatorHandlerTest {
     }
 
     private static DbWhere createDbWhere(Map<String, Object> paramMap, String op) {
+        return createDbWhere(paramMap, op, true);
+    }
+
+    private static DbWhere createDbWhere(Map<String, Object> paramMap, String op, boolean autoWrapLikeWildcards) {
         DbTable table = filmTable();
-        return new DbWhere("film", table, table.dbColumns(), paramMap, op, List.of(table));
+        return new DbWhere("film", table, table.dbColumns(), paramMap, op, List.of(table), autoWrapLikeWildcards);
     }
 
     private static class StubDefaultDialect extends Dialect {
@@ -202,12 +206,12 @@ class ILikeOperatorHandlerTest {
     }
 
     @Test
-    @DisplayName("Native ILIKE dialect preserves user-supplied % wildcards without extra wrapping")
-    void ilikeAndNotILikePreserveExplicitWildcardsWithNativeDialect() {
-        for (String pattern : List.of("AcAd%", "%DiNoSaUr", "AcAd%DiNoSaUr", "%AcAd%")) {
+    @DisplayName("Native ILIKE dialect does not wrap parameter when autoWrapLikeWildcards is false")
+    void ilikeAndNotILikeDisableWrappingWithNativeDialect() {
+        for (String pattern : List.of("AcAdEmY", "AcAd%", "%DiNoSaUr", "AcAd%DiNoSaUr", "%AcAd%")) {
             Map<String, Object> ilikeParams = new HashMap<>();
             Node ilikeNode = RSQLParserBuilder.newRSQLParser().parse("title=ilike=" + pattern);
-            String ilikeSql = ilikeNode.accept(new BaseRSQLVisitor(createDbWhere(ilikeParams, "read"), new StubNativeILikeDialect()));
+            String ilikeSql = ilikeNode.accept(new BaseRSQLVisitor(createDbWhere(ilikeParams, "read", false), new StubNativeILikeDialect()));
 
             assertThat(ilikeSql).isEqualTo("film.title ilike :film_title");
             assertThat(ilikeParams).containsEntry("film_title", pattern);
@@ -215,7 +219,7 @@ class ILikeOperatorHandlerTest {
             for (String op : List.of("=notilike=", "=nik=")) {
                 Map<String, Object> notILikeParams = new HashMap<>();
                 Node notILikeNode = RSQLParserBuilder.newRSQLParser().parse("title" + op + pattern);
-                String notILikeSql = notILikeNode.accept(new BaseRSQLVisitor(createDbWhere(notILikeParams, "read"), new StubNativeILikeDialect()));
+                String notILikeSql = notILikeNode.accept(new BaseRSQLVisitor(createDbWhere(notILikeParams, "read", false), new StubNativeILikeDialect()));
 
                 assertThat(notILikeSql).isEqualTo("film.title not ilike :film_title");
                 assertThat(notILikeParams).containsEntry("film_title", pattern);
@@ -224,9 +228,10 @@ class ILikeOperatorHandlerTest {
     }
 
     @Test
-    @DisplayName("Default dialect preserves user-supplied % wildcards and still lowercases value")
-    void ilikeAndNotILikePreserveExplicitWildcardsWithDefaultDialect() {
+    @DisplayName("Default dialect does not wrap parameter when autoWrapLikeWildcards is false and still lowercases value")
+    void ilikeAndNotILikeDisableWrappingWithDefaultDialect() {
         Map<String, String> patterns = Map.of(
+                "AcAdEmY", "academy",
                 "AcAd%", "acad%",
                 "%DiNoSaUr", "%dinosaur",
                 "AcAd%DiNoSaUr", "acad%dinosaur",
@@ -236,14 +241,14 @@ class ILikeOperatorHandlerTest {
         for (Map.Entry<String, String> entry : patterns.entrySet()) {
             Map<String, Object> ilikeParams = new HashMap<>();
             Node ilikeNode = RSQLParserBuilder.newRSQLParser().parse("title=ilike=" + entry.getKey());
-            String ilikeSql = ilikeNode.accept(new BaseRSQLVisitor(createDbWhere(ilikeParams, "read"), new StubDefaultDialect(true, false)));
+            String ilikeSql = ilikeNode.accept(new BaseRSQLVisitor(createDbWhere(ilikeParams, "read", false), new StubDefaultDialect(true, false)));
 
             assertThat(ilikeSql).isEqualTo("LOWER(film.title) like :film_title");
             assertThat(ilikeParams).containsEntry("film_title", entry.getValue());
 
             Map<String, Object> notILikeParams = new HashMap<>();
             Node notILikeNode = RSQLParserBuilder.newRSQLParser().parse("title=notilike=" + entry.getKey());
-            String notILikeSql = notILikeNode.accept(new BaseRSQLVisitor(createDbWhere(notILikeParams, "read"), new StubDefaultDialect(true, false)));
+            String notILikeSql = notILikeNode.accept(new BaseRSQLVisitor(createDbWhere(notILikeParams, "read", false), new StubDefaultDialect(true, false)));
 
             assertThat(notILikeSql).isEqualTo("LOWER(film.title) not like :film_title");
             assertThat(notILikeParams).containsEntry("film_title", entry.getValue());

@@ -16,7 +16,7 @@ public class LikeOperatorHandler implements OperatorHandler {
     public String handle(Dialect dialect, DbColumn column, DbWhere dbWhere, String value, Class type, Map<String, Object> paramMap) {
         //value is always string for like operator
         String rawValue = Objects.toString(value, "");
-        String vo = rawValue.contains("%") ? rawValue : "%" + rawValue + "%";
+        String vo = dbWhere.autoWrapLikeWildcards() ? "%" + rawValue + "%" : rawValue;
 
         if (dialect.supportAlias()) {
 

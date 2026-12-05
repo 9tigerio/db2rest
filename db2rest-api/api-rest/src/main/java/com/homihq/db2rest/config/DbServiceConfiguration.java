@@ -140,8 +140,8 @@ public class DbServiceConfiguration {
     }
 
     @Bean
-    public JoinProcessor joinProcessor(JdbcManager jdbcManager) {
-        return new JoinProcessor(jdbcManager);
+    public JoinProcessor joinProcessor(JdbcManager jdbcManager, Db2RestConfigProperties db2RestConfigProperties) {
+        return new JoinProcessor(jdbcManager, db2RestConfigProperties);
     }
 
     @Bean
@@ -160,8 +160,8 @@ public class DbServiceConfiguration {
     }
 
     @Bean
-    public RootWhereProcessor rootWhereProcessor(JdbcManager jdbcManager) {
-        return new RootWhereProcessor(jdbcManager);
+    public RootWhereProcessor rootWhereProcessor(JdbcManager jdbcManager, Db2RestConfigProperties db2RestConfigProperties) {
+        return new RootWhereProcessor(jdbcManager, db2RestConfigProperties);
     }
 
     @Bean
@@ -244,8 +244,9 @@ public class DbServiceConfiguration {
     public UpdateService updateService(
             JdbcManager jdbcManager,
             SqlCreatorTemplate sqlCreatorTemplate,
-            DbOperationService dbOperationService) {
-        return new JdbcUpdateService(jdbcManager, sqlCreatorTemplate, dbOperationService);
+            DbOperationService dbOperationService,
+            Db2RestConfigProperties db2RestConfigProperties) {
+        return new JdbcUpdateService(jdbcManager, sqlCreatorTemplate, dbOperationService, db2RestConfigProperties);
     }
 
 
@@ -254,8 +255,9 @@ public class DbServiceConfiguration {
     public DeleteService deleteService(
             JdbcManager jdbcManager,
             SqlCreatorTemplate sqlCreatorTemplate,
-            DbOperationService dbOperationService) {
-        return new JdbcDeleteService(jdbcManager, sqlCreatorTemplate, dbOperationService);
+            DbOperationService dbOperationService,
+            Db2RestConfigProperties db2RestConfigProperties) {
+        return new JdbcDeleteService(jdbcManager, sqlCreatorTemplate, dbOperationService, db2RestConfigProperties);
     }
 
     //RPC

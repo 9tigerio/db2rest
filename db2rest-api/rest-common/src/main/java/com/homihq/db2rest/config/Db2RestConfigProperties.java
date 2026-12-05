@@ -21,6 +21,7 @@ import java.util.Objects;
 public class Db2RestConfigProperties {
 
     private boolean allowSafeDelete;
+    private boolean autoWrapLikeWildcards = true;
     private int defaultFetchLimit;
 
     private List<String> includeSchemas;

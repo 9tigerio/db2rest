@@ -1,6 +1,7 @@
 package com.homihq.db2rest.jdbc.processor;
 
 
+import com.homihq.db2rest.config.Db2RestConfigProperties;
 import com.homihq.db2rest.jdbc.JdbcManager;
 import com.db2rest.jdbc.dialect.model.DbWhere;
 import com.homihq.db2rest.jdbc.dto.ReadContext;
@@ -18,6 +19,7 @@ import org.springframework.core.annotation.Order;
 @RequiredArgsConstructor
 public class RootWhereProcessor implements ReadProcessor {
     private final JdbcManager jdbcManager;
+    private final Db2RestConfigProperties db2RestConfigProperties;
 
     @Override
     public void process(ReadContext readContext) {
@@ -27,7 +29,8 @@ public class RootWhereProcessor implements ReadProcessor {
             DbWhere dbWhere = new DbWhere(
                     readContext.getTableName(),
                     readContext.getRoot(), readContext.getCols(), readContext.getParamMap(), "read",
-                    readContext.getAllTables());
+                    readContext.getAllTables(),
+                    db2RestConfigProperties.isAutoWrapLikeWildcards());
 
             log.debug("-Creating root where condition -");
 
