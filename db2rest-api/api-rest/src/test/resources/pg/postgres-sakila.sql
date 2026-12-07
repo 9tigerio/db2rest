@@ -635,3 +635,16 @@ CREATE TABLE tbl_aliases (
 INSERT INTO tbl_aliases (id, names) VALUES
     (1, '{a,b}'),
     (2, NULL);
+
+--
+-- text[] and integer[] columns read by PgArrayReadTest
+--
+
+CREATE TABLE tbl_tags (
+    id integer PRIMARY KEY,
+    labels text[],
+    scores integer[]
+);
+
+INSERT INTO tbl_tags (id, labels, scores) VALUES
+    (1, '{red,green}', '{1,2}');
