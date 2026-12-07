@@ -1,5 +1,6 @@
 package com.homihq.db2rest.jdbc.core.service;
 
+import com.homihq.db2rest.config.Db2RestConfigProperties;
 import com.homihq.db2rest.core.exception.GenericDataAccessException;
 import com.homihq.db2rest.jdbc.JdbcManager;
 import com.db2rest.jdbc.dialect.model.DbTable;
@@ -27,6 +28,7 @@ public class JdbcUpdateService implements UpdateService {
     private final JdbcManager jdbcManager;
     private final SqlCreatorTemplate sqlCreatorTemplate;
     private final DbOperationService dbOperationService;
+    private final Db2RestConfigProperties db2RestConfigProperties;
 
     @Override
     public int patch(String dbId, String schemaName, String tableName, Map<String, Object> data, String filter) {
@@ -89,7 +91,8 @@ public class JdbcUpdateService implements UpdateService {
                     null,
                     context.getParamMap(),
                     "update",
-                    null // No joins in update operations
+                    null, // No joins in update operations
+                    db2RestConfigProperties.isAutoWrapLikeWildcards()
             );
 
             Node rootNode = RSQLParserBuilder.newRSQLParser().parse(filter);

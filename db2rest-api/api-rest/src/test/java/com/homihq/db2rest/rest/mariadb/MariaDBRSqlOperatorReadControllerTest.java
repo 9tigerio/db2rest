@@ -194,6 +194,48 @@ class MariaDBRSqlOperatorReadControllerTest extends MariaDBBaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Test find with Case-Insensitive Like Operator")
+    void findWithILikeOperator() throws Exception {
+        mockMvc.perform(get(VERSION + "/mariadb/film;desc")
+                        .accept(APPLICATION_JSON)
+                        .param("fields", "film_id")
+                        .param("filter", "title=ilike=aCaDeMy")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(1)))
+                .andExpect(jsonPath("$[0].film_id").value(1))
+                .andDo(document("mariadb-find-films-with-ilike-operator"));
+    }
+
+    @Test
+    @DisplayName("Test find with Case-Insensitive Not Like Operator")
+    void findWithNotILikeOperator() throws Exception {
+        mockMvc.perform(get(VERSION + "/mariadb/film")
+                        .accept(MediaType.APPLICATION_JSON)
+                        .param("fields", "title,film_id")
+                        .param("filter", "title=notilike=academy")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(3)))
+                .andExpect(jsonPath("$[0].film_id", equalTo(2)))
+                .andExpect(jsonPath("$[1].film_id", equalTo(3)))
+                .andExpect(jsonPath("$[2].film_id", equalTo(4)))
+                .andDo(document("mariadb-find-films-with-not-ilike-operator"));
+
+        mockMvc.perform(get(VERSION + "/mariadb/film")
+                        .accept(MediaType.APPLICATION_JSON)
+                        .param("fields", "title,film_id")
+                        .param("filter", "title=nik=aCaDeMy")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(3)))
+                .andExpect(jsonPath("$[0].film_id", equalTo(2)))
+                .andExpect(jsonPath("$[1].film_id", equalTo(3)))
+                .andExpect(jsonPath("$[2].film_id", equalTo(4)))
+                .andDo(document("mariadb-find-films-with-nik-operator"));
+    }
+
+    @Test
     @DisplayName("Test find with Starts With Operator")
     void findWithStartsWithOperator() throws Exception {
         mockMvc.perform(get(VERSION + "/mariadb/film;desc")

@@ -164,6 +164,88 @@ class SQLiteRSqlOperatorReadControllerTest extends SQLiteBaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("RSQL - Case-insensitive Like operator")
+    void testILikeOperator() throws Exception {
+
+        mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                        .param("filter", "first_name=ilike=eTtE")
+                        .param("fields", "actor_id,first_name,last_name")
+                        .accept(APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].first_name", equalTo("BETTE")))
+                .andDo(document("sqlite-rsql-ilike"));
+    }
+
+    @Test
+    @DisplayName("RSQL - Case-insensitive Not Like operator")
+    void testNotILikeOperator() throws Exception {
+
+        mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                        .param("filter", "first_name=notilike=eTtE")
+                        .param("fields", "actor_id,first_name")
+                        .accept(APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.first_name == 'BETTE')]", hasSize(0)))
+                .andDo(document("sqlite-rsql-not-ilike"));
+
+        mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                        .param("filter", "first_name=nik=eTtE")
+                        .param("fields", "actor_id,first_name")
+                        .accept(APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.first_name == 'BETTE')]", hasSize(0)))
+                .andDo(document("sqlite-rsql-nik"));
+    }
+
+    @Test
+    @DisplayName("RSQL - Like and ILike operators without auto wildcard wrapping")
+    void testLikeAndILikeWithoutAutoWrap() throws Exception {
+        boolean previous = db2RestConfigProperties.isAutoWrapLikeWildcards();
+        db2RestConfigProperties.setAutoWrapLikeWildcards(false);
+        try {
+            // Without %, substring does not match BETTE
+            mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                            .param("filter", "first_name=ilike=eTtE")
+                            .param("fields", "actor_id,first_name")
+                            .accept(APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(0)));
+
+            // Prefix wildcard matches BETTE
+            mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                            .param("filter", "first_name=ilike=bEt%")
+                            .param("fields", "actor_id,first_name")
+                            .accept(APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].first_name", equalTo("BETTE")));
+
+            // Suffix wildcard matches BETTE with =like=
+            mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                            .param("filter", "first_name=like=%ETTE")
+                            .param("fields", "actor_id,first_name")
+                            .accept(APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].first_name", equalTo("BETTE")));
+
+            // Negated prefix wildcard excludes BETTE
+            mockMvc.perform(get(VERSION + "/sqlitedb/actor")
+                            .param("filter", "first_name=notilike=bEt%")
+                            .param("fields", "actor_id,first_name")
+                            .accept(APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[?(@.first_name == 'BETTE')]", hasSize(0)));
+        } finally {
+            db2RestConfigProperties.setAutoWrapLikeWildcards(previous);
+        }
+    }
+
+    @Test
     @DisplayName("RSQL - AND operator")
     void testAndOperator() throws Exception {
 

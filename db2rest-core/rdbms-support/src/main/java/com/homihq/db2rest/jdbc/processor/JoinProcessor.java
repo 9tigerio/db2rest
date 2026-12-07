@@ -1,5 +1,6 @@
 package com.homihq.db2rest.jdbc.processor;
 
+import com.homihq.db2rest.config.Db2RestConfigProperties;
 import com.homihq.db2rest.jdbc.JdbcManager;
 import com.db2rest.jdbc.dialect.model.DbColumn;
 import com.db2rest.jdbc.dialect.model.DbJoin;
@@ -31,6 +32,7 @@ import static com.homihq.db2rest.jdbc.util.AliasGenerator.getAlias;
 public class JoinProcessor implements ReadProcessor {
 
     private final JdbcManager jdbcManager;
+    private final Db2RestConfigProperties db2RestConfigProperties;
 
     @Override
     public void process(ReadContext readContext) {
@@ -112,7 +114,8 @@ public class JoinProcessor implements ReadProcessor {
             DbWhere dbWhere = new DbWhere(
                 table.name(),
                 table, table.buildColumns(), readContext.getParamMap(), "read",
-                readContext.getAllTables());
+                readContext.getAllTables(),
+                db2RestConfigProperties.isAutoWrapLikeWildcards());
 
 
             Node rootNode = RSQLParserBuilder.newRSQLParser().parse(joinDetail.filter());

@@ -1,5 +1,6 @@
 package com.homihq.db2rest.jdbc.core.service;
 
+import com.homihq.db2rest.config.Db2RestConfigProperties;
 import com.homihq.db2rest.core.exception.GenericDataAccessException;
 import com.homihq.db2rest.jdbc.JdbcManager;
 import com.db2rest.jdbc.dialect.model.DbTable;
@@ -25,6 +26,7 @@ public class JdbcDeleteService implements DeleteService {
     private final JdbcManager jdbcManager;
     private final SqlCreatorTemplate sqlCreatorTemplate;
     private final DbOperationService dbOperationService;
+    private final Db2RestConfigProperties db2RestConfigProperties;
 
 
     @Override
@@ -78,7 +80,8 @@ public class JdbcDeleteService implements DeleteService {
                     null,
                     context.getParamMap(),
                     "delete",
-                    null // No joins in delete operations
+                    null, // No joins in delete operations
+                    db2RestConfigProperties.isAutoWrapLikeWildcards()
             );
             System.out.println("Filter : " + filter);
             Node rootNode = RSQLParserBuilder.newRSQLParser().parse(filter);

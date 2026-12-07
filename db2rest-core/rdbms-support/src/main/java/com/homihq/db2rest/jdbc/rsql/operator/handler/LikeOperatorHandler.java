@@ -6,6 +6,7 @@ import com.db2rest.jdbc.dialect.model.DbWhere;
 import com.homihq.db2rest.jdbc.rsql.operator.OperatorHandler;
 
 import java.util.Map;
+import java.util.Objects;
 
 public class LikeOperatorHandler implements OperatorHandler {
 
@@ -14,7 +15,8 @@ public class LikeOperatorHandler implements OperatorHandler {
     @Override
     public String handle(Dialect dialect, DbColumn column, DbWhere dbWhere, String value, Class type, Map<String, Object> paramMap) {
         //value is always string for like operator
-        String vo = "%" + value + "%";
+        String rawValue = Objects.toString(value, "");
+        String vo = dbWhere.autoWrapLikeWildcards() ? "%" + rawValue + "%" : rawValue;
 
         if (dialect.supportAlias()) {
 
