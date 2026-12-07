@@ -64,6 +64,9 @@ db2rest:
 
   templates: ${SQL_TEMPLATE_PATH}
 
+  schema:
+    enabled: ${ENABLE_SCHEMA_API:true}
+
 logging:
   level:
     com: 
